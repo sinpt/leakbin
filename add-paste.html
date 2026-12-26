@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add Paste · Leakbin</title>
+    <link rel="stylesheet" href="assets/site.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/supabase-config.js"></script>
+    <script defer src="assets/site.js"></script>
+</head>
+
+<body data-page="add">
+    <nav>
+        <div class="nav"><a class="brand" href="index.html">Leakbin</a><a href="index.html" data-nav="home">Home</a><a
+                href="add-paste.html" data-nav="add">Add Paste</a><a href="users.html" data-nav="users">Users</a><a
+                href="backups.html" data-nav="backups">Backups</a><a class="profile" id="profilelink"
+                href="welcome.html">Switch profile</a></div>
+    </nav>
+    <main class="writepage">
+        <form id="writeform" class="writer">
+            <div class="titlebar"><label for="title">Title</label><input id="title" maxlength="200" required
+                    placeholder="Title">
+                <div class="writebar"><span id="writecount" aria-live="off">0 characters · 1 line</span><a
+                        class="button" href="index.html" id="leave">Exit editor</a><button type="submit"
+                        class="primary">Save paste</button></div>
+            </div>
+            <textarea id="content" aria-label="Paste content" placeholder="Start writing here…" required></textarea>
+
+        </form>
+    </main>
+    <div id="notice" role="status" hidden></div>
+    <dialog id="confirm">
+        <p id="question"></p>
+        <div class="actions"><button id="no" type="button">Cancel</button><button id="yes" type="button"
+                class="primary">Confirm</button></div>
+    </dialog>
+</body>
+
+</html>

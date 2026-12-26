@@ -1,0 +1,138 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#000;--panel:#090909;--raised:#111;--line:#292929;--bright:#d9d9d9;--text:#e2e2e2;--muted:#999;--link:#c9dadd;--focus:#b9d8db}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Arial,Helvetica,sans-serif;min-height:100dvh}
+a{color:var(--link);text-underline-offset:3px}
+button,input,textarea,select,.button{font:inherit;color:var(--text);background:#101010;border:1px solid #353535;border-radius:4px;padding:8px 12px}
+button,.button,summary{cursor:pointer}
+.button{display:inline-block;text-decoration:none}
+button:hover,.button:hover{background:#202020;border-color:#666}
+button:disabled{opacity:.42;cursor:default}
+.primary{background:#e2e2e2;border-color:#e2e2e2;color:#111;font-weight:600}
+.primary:hover{background:#fff;border-color:#fff}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+nav{position:sticky;top:0;z-index:5;background:#090909;border-bottom:1px solid #777}
+.nav{display:flex;align-items:center;gap:3px;padding:0 20px;min-height:49px;flex-wrap:wrap}
+.nav a{text-decoration:none;color:#a6a6a6;padding:13px 13px 12px;font-size:14px;border-bottom:1px solid transparent}
+.nav a:hover{color:#fff;background:#141414}
+.nav a.active{color:#fff;border-bottom-color:#fff}
+.nav .brand,.brand{font-size:21px;font-weight:600;letter-spacing:-1px;color:#eee}
+.nav .brand{margin-right:12px;padding-left:0}
+.nav .profile{margin-left:auto;font-size:12px;padding:6px 10px;border:1px solid #2e2e2e;border-radius:4px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.content{width:min(850px,calc(100% - 32px));margin:0 auto;padding:18px 0 48px}
+.hero{text-align:center}
+.hero img{width:min(550px,100%);height:250px;object-fit:cover;object-position:center 48%;display:block;margin:auto}
+.search{text-align:center;margin:10px 0 24px}
+label{display:block;color:#bcbcbc;margin:0 0 6px;font-weight:600;font-size:14px}
+.searchbar,.actions,.pagination,.writebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.searchbar,.pagination{justify-content:center;gap:4px}
+.searchbar input{width:230px;max-width:65%;padding:7px 10px;background:#141414}
+.searchbar button,.pagination button{padding:6px 11px}
+.muted,.empty{color:var(--muted);font-size:14px}
+.search .muted{margin:11px 0 6px}
+.search details{position:relative;display:table;margin:9px auto 0;font-size:12px;color:#aaa}
+.search details summary{list-style:none;text-decoration:underline;text-underline-offset:3px}
+.search details select{margin-top:5px}
+h1,h2,p{margin:0 0 12px}
+h1{font-size:25px;line-height:1.25;overflow-wrap:anywhere}
+h2{font-size:17px;font-weight:500;margin-bottom:8px}
+section{margin-bottom:20px}
+.tablewrap{overflow:auto;border:1px solid #242424;border-radius:3px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+th{background:#1b1b1b;color:#eee;font-size:13px}
+td,th{padding:10px 12px;border-bottom:1px solid #292929}
+td:not(:first-child),th:not(:first-child){text-align:center;white-space:nowrap}
+td:first-child{width:48%;overflow-wrap:anywhere}
+tbody tr:hover{background:#171717}
+#pinned tr{background:#30280c}
+#pinned tr:nth-child(3n+2){background:#300b0b}
+#pinned tr:nth-child(3n){background:#101d35}
+#pinned tr:hover{filter:brightness(1.25)}
+.empty{padding:14px 12px;background:#080808;margin:0}
+.panel{background:#080808;border:1px solid #292929;border-radius:5px;padding:22px;margin-top:12px}
+.panel form,.welcome form{margin-top:16px}
+#userlist>div{border-bottom:1px solid #292929;padding:12px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.7 Consolas,"Liberation Mono",monospace;background:#030303;border-top:1px solid #555;padding:18px 0}
+.writepage,.writer{display:flex;flex-direction:column;flex:1}
+body[data-page="add"]{display:flex;flex-direction:column}
+.writer{min-height:calc(100dvh - 50px)}
+#content{flex:1;width:100%;min-height:250px;resize:none;background:#000;border:0;border-radius:0;padding:clamp(16px,3vw,40px);font:18px/1.65 Consolas,"Liberation Mono",monospace;tab-size:4}
+#content:focus{outline:none}
+.writebar{justify-content:flex-end;padding:10px 16px;border-top:1px solid #333;background:#080808}
+#writecount{margin-right:auto;font-size:12px;color:#999}
+dialog{background:#111;color:#ddd;border:1px solid #555;border-radius:6px;padding:20px;width:min(420px,92vw)}
+dialog::backdrop{background:#000a}dialog input{width:100%;margin-bottom:14px}
+.welcome{width:min(420px,94vw);margin:10vh auto}
+.welcome input,.welcome select{width:100%;margin-bottom:8px}
+#notice{position:fixed;z-index:20;bottom:15px;right:15px;background:#222;border:1px solid #777;border-radius:4px;padding:10px 14px;max-width:90vw}
+[hidden]{display:none!important}
+@media(max-width:600px){
+ .nav{padding:0 7px;gap:0}.nav a{font-size:12px;padding:10px 7px}
+ .nav .brand{font-size:17px;margin-right:2px}.nav .profile{margin:3px 0 6px auto}
+ .hero img{height:185px}.content{width:calc(100% - 20px);padding-top:12px}
+ td,th{padding:8px 6px;font-size:12px}.panel{padding:14px}
+ #content{font-size:16px}.writebar{padding:8px}.search{margin-bottom:16px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.section-title{display:flex;align-items:center;gap:8px}
+.countbadge{font-size:11px;color:#aaa;border:1px solid #333;background:#101010;padding:1px 6px;border-radius:3px}
+.breadcrumb{display:inline-block;color:#aaa;font-size:13px;margin-bottom:12px}
+.read-panel .actions{margin:14px 0}
+.danger{color:#e8aaaa}
+.subheading{margin-top:24px;padding-top:14px;border-top:1px solid #333}
+#backupstats{padding:10px 0;color:#aaa}
+#like[aria-pressed="true"]{background:#263638;color:#d9f0f2;border-color:#78999c}
+#likestatus{margin:4px 0 12px}
+.community-link{text-align:center;margin:0 0 16px}
+.community-link a{color:#52c9ee;font-size:20px;text-decoration:underline;text-underline-offset:3px}
+.community-link a:hover{color:#9de5ff}
+#discordform{margin-top:18px}
+#discordform input{width:min(100%,520px);margin-bottom:12px}
+#discordcurrent{margin:16px 0 8px}
+.community-settings{margin:18px 0 0;font-size:13px}
+.titlebar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 4px;background:#080808;border-bottom:1px solid #444}
+.titlebar label{margin:0;color:#aaa;font-size:13px}
+.titlebar input{flex:1;min-width:0;background:transparent;border:0;border-radius:0;padding:7px 4px;font-size:19px;color:#eee}
+.titlebar input:focus-visible{outline:1px solid #777;outline-offset:0}
+.titlebar{position:relative;padding:4px 8px;gap:0}
+.titlebar label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.titlebar input{width:100%;padding:8px 2px;text-align:left}
+/* Title panel on the right of the writing surface. */
+#writeform.writer{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) clamp(150px,25vw,300px);
+ grid-template-rows:minmax(0,1fr) auto;
+ min-height:calc(100dvh - 50px);
+}
+#writeform .titlebar{
+ grid-column:2;grid-row:1 / 3;
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+ padding:14px 8px;gap:6px;border:0;border-left:1px solid #aaa;background:#080808;
+}
+#writeform .titlebar label{
+ position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;
+ color:#aaa;font-size:13px;
+}
+#writeform .titlebar input{
+ width:100%;flex:none;padding:8px 6px;font-size:17px;text-align:left;
+ border:1px solid #333;border-radius:3px;background:#0d0d0d;
+}
+#writeform #content{grid-column:1;grid-row:1;min-width:0;min-height:250px;height:100%}
+#writeform .writebar{grid-column:1;grid-row:2}
+@media(max-width:480px){
+ #writeform.writer{grid-template-columns:minmax(0,1fr) 110px}
+ #writeform .titlebar{padding:10px 5px}
+ #writeform .titlebar input{font-size:14px;padding:7px 4px}
+ #writeform .writebar{gap:5px}
+ #writeform #writecount{width:100%}
+}
+
+#writeform #content{grid-column:1;grid-row:1 / 3}
+#writeform .titlebar{grid-column:2;grid-row:1 / 3}
+#writeform .titlebar .writebar{
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+ gap:8px;margin-top:12px;padding:12px 0 0;background:transparent;
+ border:0;border-top:1px solid #333;
+}
+#writeform .titlebar #writecount{margin:0 0 4px;line-height:1.4;overflow-wrap:anywhere}
+#writeform .titlebar .writebar .button,#writeform .titlebar .writebar button{text-align:center;width:100%;padding:8px 4px}
