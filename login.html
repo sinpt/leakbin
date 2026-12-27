@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Leakbin</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/supabase-config.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body data-page="login">
+  <main class="content">
+    <div class="welcome panel">
+      <div class="brand">Leakbin</div>
+      <h1>Sign in</h1>
+      <p class="muted">Enter your username and password to continue.</p>
+
+      <form id="loginform">
+        <label for="loginusername">Username</label>
+        <input id="loginusername" required autocomplete="username">
+
+        <label for="loginpassword">Password</label>
+        <input id="loginpassword" type="password" required
+          autocomplete="current-password">
+
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+
+      <p class="muted">New to Leakbin? <a href="create-account.html">Create an account</a></p>
+    </div>
+  </main>
+
+  <div id="notice" role="status" hidden></div>
+
+  <dialog id="confirm">
+    <p id="question"></p>
+    <div class="actions">
+      <button id="no" type="button">Cancel</button>
+      <button id="yes" type="button" class="primary">Confirm</button>
+    </div>
+  </dialog>
+</body>
+</html>

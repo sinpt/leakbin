@@ -1,59 +1,13 @@
-
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url=login.html">
   <title>Welcome · Leakbin</title>
-  <link rel="stylesheet" href="assets/site.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/supabase-config.js"></script>
-  <script defer src="assets/site.js"></script>
+  <script>location.replace('login.html');</script>
 </head>
-<body data-page="welcome">
-  <main class="content">
-    <div class="welcome panel">
-      <div class="brand">Leakbin</div>
-      <h1>Welcome</h1>
-      <p class="muted">Create an account or sign in to continue.</p>
-
-      <form id="signupform">
-        <h2>Create account</h2>
-        <label for="signupusername">Username</label>
-        <input id="signupusername" maxlength="40" required autocomplete="username">
-
-        <label for="signupemail">Email</label>
-        <input id="signupemail" type="email" required autocomplete="email">
-
-        <label for="signuppassword">Password</label>
-        <input id="signuppassword" type="password" minlength="8" required autocomplete="new-password">
-
-        <button class="primary" type="submit">Create account</button>
-      </form>
-
-      <hr>
-
-      <form id="loginform">
-        <h2>Sign in</h2>
-        <label for="loginemail">Email</label>
-        <input id="loginemail" type="email" required autocomplete="email">
-
-        <label for="loginpassword">Password</label>
-        <input id="loginpassword" type="password" required autocomplete="current-password">
-
-        <button class="primary" type="submit">Sign in</button>
-      </form>
-    </div>
-  </main>
-
-  <div id="notice" role="status" hidden></div>
-
-  <dialog id="confirm">
-    <p id="question"></p>
-    <div class="actions">
-      <button id="no" type="button">Cancel</button>
-      <button id="yes" type="button" class="primary">Confirm</button>
-    </div>
-  </dialog>
+<body>
+  <p>Continue to <a href="login.html">Leakbin sign in</a>.</p>
 </body>
 </html>
