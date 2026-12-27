@@ -1016,17 +1016,22 @@ async function start() {
     return;
   }
 
-  if (page === 'welcome') {
-    const { data } = await db.auth.getSession();
+  if (['welcome', 'login', 'signup'].includes(page)) {
+    const { data, error } = await db.auth.getSession();
 
-    if (data.session) {
-      location.href = 'index.html';
-      return;
+  if (error) {
+    notice(error.message);
+    return;
+    }
+
+  if (data.session) {
+    location.href = 'index.html';
+    return;
     }
 
     initWelcome();
     return;
-  }
+}
 
   const { data, error } = await db.auth.getUser();
 
