@@ -632,6 +632,11 @@ function initUsers() {
 
     if (u.profile_avatar && /^data:image\/(png|jpeg|webp|gif);base64,/i.test(u.profile_avatar)) {
       const img = document.createElement('img'); img.className = 'profile-avatar'; img.alt = ''; img.src = u.profile_avatar; row.append(img);
+    } else if (u.profile_avatar && /^data:video\/mp4;base64,/i.test(u.profile_avatar)) {
+      const video = document.createElement('video');
+      video.className = 'profile-avatar'; video.muted = true; video.autoplay = true;
+      video.loop = true; video.playsInline = true; video.src = u.profile_avatar;
+      row.append(video);
     }
     const info = document.createElement('div'); info.append(label, details);
     if (u.profile_bio) { const bio = document.createElement('p'); bio.className = 'muted'; bio.textContent = u.profile_bio; info.append(bio); }

@@ -41,17 +41,35 @@ async function initProfilePage() {
     $('savestyle').disabled = false;
   }
   let avatar = current.profile_avatar || '';
+  let banner = /^data:image\/(png|jpeg|webp);base64,/i.test(style.banner || '') ? style.banner : '';
   let music = '';
   let loading = 0;
   let musicChanged = false;
 
   function render() {
+    const cover = $('previewbanner');
+    cover.hidden = !banner;
+    $('defaultcover').hidden = !!banner;
+    $('defaultcovermark').hidden = !!banner;
+    if (banner && cover.getAttribute('src') !== banner) cover.src = banner;
+    if (!banner) cover.removeAttribute('src');
     $('previewframe').dataset.frame = frame;
     const validAvatar = /^data:image\/(png|jpeg|webp|gif);base64,/i.test(avatar);
+    const validVideo = /^data:video\/mp4;base64,/i.test(avatar);
+    const video = $('previewavatarvideo');
     $('previewavatar').hidden = !validAvatar;
-    $('avatarinitial').hidden = validAvatar;
+    $('avatarinitial').hidden = validAvatar || validVideo;
     if (validAvatar) $('previewavatar').src = avatar;
     else $('previewavatar').removeAttribute('src');
+    video.hidden = !validVideo;
+    if (validVideo) {
+      video.muted = true;
+      if (video.getAttribute('src') !== avatar) video.src = avatar;
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+      video.removeAttribute('src');
+    }
     $('avatarinitial').textContent = current.username.slice(0, 1).toUpperCase();
     $('previewname').textContent = current.username;
     applyProfileName($('previewname'), { color, glow, particles }, current.id);
@@ -116,15 +134,66 @@ async function initProfilePage() {
     $('styleparticles').onchange = () => { particles = $('styleparticles').value; render(); };
     $('styleglow').onchange = () => { glow = $('styleglow').checked; render(); };
     $('removeavatar').onclick = () => { avatar = ''; render(); };
+    $('removebanner').onclick = () => { banner = ''; render(); };
+    $('stylebanner').onchange = async () => {
+      const file = $('stylebanner').files[0];
+      if (!file) return;
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+        notice('Choose a PNG, JPEG or WebP banner under 5 MB.');
+        $('stylebanner').value = '';
+        return;
+      }
+      loading++;
+      try {
+        const image = await createImageBitmap(file);
+        const scale = Math.min(1, 1600 / image.width, 900 / image.height);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        image.close();
+        banner = canvas.toDataURL('image/webp', 0.85);
+        render();
+      } catch {
+        notice('Could not load this banner image.');
+      } finally {
+        loading--;
+        $('stylebanner').value = '';
+      }
+    };
+
     $('removemusic').onclick = () => { musicChanged = true; music = ''; render(); };
+    $('previewavatarvideo').addEventListener('error', () => {
+      if ($('previewavatarvideo').hasAttribute('src')) {
+        notice('This MP4 cannot be played in your browser. Try an H.264 MP4.');
+      }
+    });
     $('styleavatar').onchange = async () => {
       const file = $('styleavatar').files[0];
       if (!file) return;
-      if (!/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) { notice('Choose an image.'); return; }
+      const extension = file.name.split('.').pop().toLowerCase();
+      const types = { png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg',
+        webp:'image/webp', mp4:'video/mp4' };
+      const type = types[extension] || file.type.toLowerCase();
+      if (!/^(image\/(png|jpeg|webp)|video\/mp4)$/.test(type)) {
+        notice('Choose a photo or MP4.');
+        $('styleavatar').value = '';
+        return;
+      }
+      const isAnimated = type === 'video/mp4';
+      const limit = isAnimated ? 5 * 1024 * 1024 : 512 * 1024;
       loading++;
-      try { avatar = (await readMediaFile(file, 512 * 1024)).data; render(); }
-      catch { notice('Picture must be under 512 KB.'); }
-      finally { loading--; $('styleavatar').value = ''; }
+      try {
+        // Some file pickers omit the MIME type. Keep a playable data URL.
+        const media = new File([file], file.name, {type});
+        avatar = (await readMediaFile(media, limit)).data;
+        render();
+      } catch {
+        notice(isAnimated ? 'Could not load MP4. Maximum size is 5 MB.' : 'Picture must be under 512 KB.');
+      } finally {
+        loading--;
+        $('styleavatar').value = '';
+      }
     };
     $('stylemusic').onchange = async () => {
       const file = $('stylemusic').files[0];
@@ -148,7 +217,7 @@ async function initProfilePage() {
       try {
         const { error } = await db.from('profiles').update({
           profile_bio: $('stylebio').value.trim(), profile_avatar: avatar,
-          profile_style: { frame, color, glow, particles },
+          profile_style: { frame, color, glow, particles, banner },
           ...(musicChanged ? { profile_music: music } : {})
         }).eq('id', active.id);
         if (error) throw error;

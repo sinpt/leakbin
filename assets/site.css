@@ -367,3 +367,67 @@ body[data-page="read"] main.content > .read-panel{
  .admin-grid{grid-template-columns:1fr}
  .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Rainbow sparks radiate from the existing rainbow name. */
+.rainbow-username {
+  position:relative;
+  isolation:isolate;
+}
+.rainbow-username::before,
+.rainbow-username::after {
+  content:"";
+  position:absolute;
+  inset:-2px 0;
+  pointer-events:none;
+  z-index:-1;
+  background-repeat:no-repeat;
+  opacity:0;
+}
+.rainbow-username::before {
+  background-image:
+    radial-gradient(circle,#ff547c 0 1px,#ff547c88 2px,transparent 4px),
+    radial-gradient(circle,#ffb84d 0 1px,#ffb84d88 2px,transparent 4px),
+    radial-gradient(circle,#ffe45b 0 1px,#ffe45b88 2px,transparent 4px),
+    radial-gradient(circle,#58ee92 0 1px,#58ee9288 2px,transparent 4px),
+    radial-gradient(circle,#46cbff 0 1px,#46cbff88 2px,transparent 4px),
+    radial-gradient(circle,#ba7aff 0 1px,#ba7aff88 2px,transparent 4px);
+  background-size:8px 8px;
+  background-position:8% 65%,24% 18%,41% 76%,59% 24%,76% 75%,93% 32%;
+  animation:rp-radiate 1.8s ease-out infinite;
+}
+.rainbow-username::after {
+  background-image:
+    radial-gradient(circle,#e66dff 0 1px,#e66dff88 2px,transparent 4px),
+    radial-gradient(circle,#46cbff 0 1px,#46cbff88 2px,transparent 4px),
+    radial-gradient(circle,#56e885 0 1px,#56e88588 2px,transparent 4px),
+    radial-gradient(circle,#ffe45b 0 1px,#ffe45b88 2px,transparent 4px),
+    radial-gradient(circle,#ff526b 0 1px,#ff526b88 2px,transparent 4px);
+  background-size:8px 8px;
+  background-position:15% 28%,35% 70%,52% 12%,71% 64%,89% 19%;
+  animation:rp-radiate 2.2s ease-out -.9s infinite;
+}
+@keyframes rp-radiate {
+  0% {transform:scale(.85) translateY(0);opacity:0}
+  18% {opacity:1}
+  65% {opacity:.65}
+  100% {transform:scale(1.7,2.8) translateY(-4px);opacity:0;filter:hue-rotate(75deg)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .rainbow-username::before,.rainbow-username::after {display:none}
+}
+
+/* Comments in the reading sidebar */
+.post-comments{border-top:1px solid #444;margin:8px 0 0;padding-top:12px;min-width:0}
+.post-comments h2{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
+#comment-form{display:flex;flex-direction:column;gap:7px}
+#comment-form label{margin:0;font-size:12px}
+#comment-text{width:100%;min-height:84px;resize:vertical;background:#050505;padding:9px;font-size:14px}
+#comment-form button{width:100%;font-size:13px}
+.comment-preview-note,.comment-empty{font-size:12px;color:#999;margin:8px 0}
+.comment-item{padding:9px 0;border-top:1px solid #292929;overflow-wrap:anywhere}
+.comment-item p{font-size:14px;white-space:pre-wrap;margin:4px 0}
+.comment-item small{font-size:11px;color:#999}
+
+/* Video avatars use the same circular crop as photos. */
+.profile-frame video{width:100%;height:100%;object-fit:cover;border-radius:50%;position:absolute;inset:0}
+.profile-frame:is([data-frame="cat"],[data-frame="rabbit"],[data-frame="fox"],[data-frame="demon"],[data-frame="angel"],[data-frame="bat"]) video{width:94%;height:94%;inset:3%}
