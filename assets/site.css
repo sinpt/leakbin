@@ -368,47 +368,29 @@ body[data-page="read"] main.content > .read-panel{
  .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-/* Coloured sparks emerging from the rainbow name. */
+/* Individual sparks emitted from the rainbow lettering. */
 .rainbow-username {position:relative;display:inline-block;isolation:isolate}
-.rainbow-username::before,.rainbow-username::after {
-  content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
-  background-repeat:no-repeat;opacity:0;
+.rainbow-username > .rp-sparks {
+  position:absolute;inset:0;pointer-events:none;z-index:2;
 }
-.rainbow-username::before {
-  background-image:
-    radial-gradient(circle,#fff 0 1px,#ff547c 1.5px 2px,#ff547c66 3px,transparent 4px),
-    radial-gradient(circle,#fff 0 1px,#ffb84d 1.5px 2px,#ffb84d66 3px,transparent 4px),
-    radial-gradient(circle,#fff 0 1px,#ffe45b 1.5px 2px,#ffe45b66 3px,transparent 4px),
-    radial-gradient(circle,#fff 0 1px,#58ee92 1.5px 2px,#58ee9266 3px,transparent 4px),
-    radial-gradient(circle,#fff 0 1px,#46cbff 1.5px 2px,#46cbff66 3px,transparent 4px),
-    radial-gradient(circle,#fff 0 1px,#ba7aff 1.5px 2px,#ba7aff66 3px,transparent 4px);
-  background-size:8px 8px;
-  background-position:4% 65%,21% 25%,39% 72%,57% 20%,76% 75%,96% 28%;
-  animation:rainbow-sparks-out 1.55s ease-out infinite;
+.rp-sparks .rp-spark {
+  position:absolute;pointer-events:none;border-radius:50%;
+  width:var(--size);height:var(--size);left:var(--start);top:var(--top);
+  background:hsl(var(--hue) 95% 70%);
+  box-shadow:0 0 7px hsl(var(--hue) 95% 60%);
+  opacity:0;
+  animation:rp-spark-float var(--duration) linear infinite;
+  animation-delay:var(--delay);
 }
-.rainbow-username::after {
-  background-image:
-    radial-gradient(circle,#ff547c 0 1.5px,#ff547c77 2px,transparent 4px),
-    radial-gradient(circle,#ba7aff 0 1.5px,#ba7aff77 2px,transparent 4px),
-    radial-gradient(circle,#46cbff 0 1.5px,#46cbff77 2px,transparent 4px),
-    radial-gradient(circle,#58ee92 0 1.5px,#58ee9277 2px,transparent 4px),
-    radial-gradient(circle,#ffe45b 0 1.5px,#ffe45b77 2px,transparent 4px),
-    radial-gradient(circle,#ff9b37 0 1.5px,#ff9b3777 2px,transparent 4px);
-  background-size:8px 8px;
-  background-position:9% 25%,27% 76%,44% 17%,63% 73%,81% 22%,94% 69%;
-  animation:rainbow-sparks-out 1.9s ease-out -.8s infinite;
-}
-@keyframes rainbow-sparks-out {
-  0% {transform:scale(.92,.8);opacity:0}
-  15% {opacity:1}
-  65% {opacity:.85}
-  100% {transform:scale(1.7,3.8) translateY(-2px);opacity:0}
+@keyframes rp-spark-float {
+  0% {transform:translate(0,0) scale(.5);opacity:0}
+  16% {opacity:1}
+  70% {opacity:.65}
+  100% {transform:translate(var(--dx),var(--dy)) scale(.15);opacity:0}
 }
 .nav .profile.rainbow-username,.nav .profile:has(.rainbow-username) {overflow:visible}
-@media (prefers-reduced-motion:reduce) {
-  .rainbow-username::before,.rainbow-username::after {display:none}
-}
-
+@media (prefers-reduced-motion:reduce) {.rp-sparks {display:none}}
+ 
 /* Comments in the reading sidebar */
 .post-comments{border-top:1px solid #444;margin:8px 0 0;padding-top:12px;min-width:0}
 .post-comments h2{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}

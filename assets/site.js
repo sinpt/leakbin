@@ -1073,3 +1073,48 @@ async function start() {
 }
 
 start().catch(error => notice(error.message));
+
+
+// Decorative sparks for the existing rainbow name style.
+(() => {
+  function addSparks(name) {
+    if (name.querySelector(':scope > .rp-sparks')) return;
+    const layer = document.createElement('span');
+    layer.className = 'rp-sparks';
+    layer.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 28; i++) {
+      const spark = document.createElement('i');
+      spark.className = 'rp-spark';
+      const duration = 1.1 + (i % 6) * .18;
+      const props = {
+        start: (3 + (i * 37) % 95) + '%',
+        top: (15 + (i * 19) % 72) + '%',
+        dx: (((i * 23) % 65) - 32) + 'px',
+        dy: -(25 + (i * 17) % 55) + 'px',
+        size: (2 + i % 4) + 'px',
+        hue: (i * 47 % 360) + '',
+        duration: duration.toFixed(2) + 's',
+        delay: '-' + ((i * .137) % duration).toFixed(2) + 's'
+      };
+      for (const [key, value] of Object.entries(props)) spark.style.setProperty('--' + key, value);
+      layer.append(spark);
+    }
+    name.append(layer);
+  }
+  function visit(node) {
+    if (!(node instanceof Element)) return;
+    if (node.matches('.rainbow-username')) addSparks(node);
+    node.querySelectorAll('.rainbow-username').forEach(addSparks);
+  }
+  visit(document.documentElement);
+  new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'attributes') {
+        if (record.target.matches('.rainbow-username')) addSparks(record.target);
+      } else {
+        if (record.target instanceof Element && record.target.matches('.rainbow-username')) addSparks(record.target);
+        record.addedNodes.forEach(visit);
+      }
+    }
+  }).observe(document.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter:['class']});
+})();
