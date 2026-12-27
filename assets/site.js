@@ -1169,19 +1169,26 @@ function applySiteSettings() {
 }
 
 function initDiscord() {
-  const url = discordUrl();
+  const url = 'https://discord.gg/9Abp86wzYr';
 
-  $('discordcurrent').textContent = validDiscordLink(url)
-    ? 'Community link configured.'
-    : 'No community link configured yet.';
+  const current = $('discordcurrent');
+  const open = $('opendiscord');
+  const admin = $('discordadmin');
 
-  if (validDiscordLink(url)) {
-    $('opendiscord').hidden = false;
-    $('opendiscord').href = url;
+  if (current) {
+    current.textContent = 'Official Leakbin Discord community.';
   }
 
-  if (isAdmin()) {
-    $('discordadmin').hidden = false;
+  if (open) {
+    open.href = url;
+    open.hidden = false;
+    open.textContent = 'Join Discord ↗';
+    open.target = '_blank';
+    open.rel = 'noopener noreferrer';
+  }
+
+  if (admin && isAdmin()) {
+    admin.hidden = false;
   }
 }
 
