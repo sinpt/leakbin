@@ -750,6 +750,7 @@ loginForm?.addEventListener('submit', async (event) => {
   }
 });
 
+}
 
 let siteSettings = {};
 let settingsOwner = null;
