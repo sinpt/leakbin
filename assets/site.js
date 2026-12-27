@@ -127,7 +127,7 @@ async function logout() {
     notice(error.message);
     return;
   }
-  location.href = 'welcome.html';
+  location.href = 'login.html';
 }
 
 function setupProfileLink() {
@@ -452,53 +452,82 @@ function initUsers() {
   });
 }
 
-function initWelcome() {
+function initSignup() {
   $('signupform').onsubmit = async e => {
     e.preventDefault();
 
     const username = $('signupusername').value.trim();
-    const email = $('signupemail').value.trim();
     const password = $('signuppassword').value;
 
-    if (!username || username.toLowerCase() === 'sin') {
-      notice('That username is reserved or invalid.');
+    if (!/^[a-zA-Z0-9_-]{3,24}$/.test(username) ||
+        username.toLowerCase() === 'sin') {
+      notice('Username must be 3–24 characters and cannot be sin.');
       return;
     }
 
+    if (password.length < 8) {
+      notice('Password must contain at least 8 characters.');
+      return;
+    }
+
+    const button = $('signupform').querySelector('button[type="submit"]');
+    button.disabled = true;
+
     try {
-      const { error } = await db.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { username }
-        }
+      const { data, error } = await db.functions.invoke('username-auth', {
+        body: { action: 'signup', username, password }
       });
 
       if (error) throw error;
+      if (!data?.success) {
+        throw new Error(data?.error || 'Could not create the account.');
+      }
 
-      notice('Account created. Check your email if confirmation is required.');
-      $('signupform').reset();
+      location.href = 'login.html?created=1';
     } catch (error) {
-      notice(error.message);
+      notice(error.message || 'Could not create the account.');
+      button.disabled = false;
     }
   };
+}
+
+function initLogin() {
+  if (new URLSearchParams(location.search).get('created') === '1') {
+    notice('Account created. You can now sign in.');
+  }
 
   $('loginform').onsubmit = async e => {
     e.preventDefault();
 
-    const email = $('loginemail').value.trim();
+    const username = $('loginusername').value.trim();
     const password = $('loginpassword').value;
 
+    if (!username || !password) {
+      notice('Enter your username and password.');
+      return;
+    }
+
+    const button = $('loginform').querySelector('button[type="submit"]');
+    button.disabled = true;
+
     try {
-      const { error } = await db.auth.signInWithPassword({
-        email,
-        password
+      const { data, error } = await db.functions.invoke('username-auth', {
+        body: { action: 'login', username, password }
       });
 
       if (error) throw error;
+      if (!data?.success || !data?.session?.access_token ||
+          !data?.session?.refresh_token) {
+        throw new Error(data?.error || 'Username or password is incorrect.');
+      }
+
+      const { error: sessionError } = await db.auth.setSession(data.session);
+      if (sessionError) throw sessionError;
+
       location.href = 'index.html';
     } catch (error) {
-      notice(error.message);
+      notice(error.message || 'Username or password is incorrect.');
+      button.disabled = false;
     }
   };
 }
@@ -630,6 +659,11 @@ async function start() {
   }
 
   if (page === 'welcome') {
+    location.replace('login.html');
+    return;
+  }
+
+  if (page === 'signup' || page === 'login') {
     const { data } = await db.auth.getSession();
 
     if (data.session) {
@@ -637,14 +671,15 @@ async function start() {
       return;
     }
 
-    initWelcome();
+    if (page === 'signup') initSignup();
+    if (page === 'login') initLogin();
     return;
   }
 
   const { data, error } = await db.auth.getUser();
 
   if (error || !data.user) {
-    location.replace('welcome.html');
+    location.replace('login.html');
     return;
   }
 
