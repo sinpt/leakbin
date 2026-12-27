@@ -716,32 +716,39 @@ async function initWelcome() {
     }
   });
 
-  loginForm?.addEventListener('submit', async (event) => {
-    event.preventDefault();
+loginForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
 
-    const username = $('loginusername').value.trim();
-    const password = $('loginpassword').value;
+  const username = $('loginusername').value.trim();
+  const password = $('loginpassword').value;
 
-    if (!username || !password) {
-      return notice('Enter a username and password.');
+  if (!username || !password) {
+    return notice('Enter a username and password.');
+  }
+
+  try {
+    const result = await usernameAuth('login', username, password);
+
+    if (!result?.access_token || !result?.refresh_token) {
+      throw new Error('Authentication did not return valid session tokens.');
     }
 
-    try {
-      await usernameAuth('login', username, password);
+    const { data, error } = await db.auth.setSession({
+      access_token: result.access_token,
+      refresh_token: result.refresh_token
+    });
 
-      const { data, error } = await db.auth.getSession();
-      if (error) throw error;
+    if (error) throw error;
 
-      if (!data.session) {
-        throw new Error('Login completed but no session was created.');
-      }
-
-      location.href = 'index.html';
-    } catch (error) {
-      notice(error.message || 'Incorrect username or password.');
+    if (!data.session) {
+      throw new Error('Could not create your login session.');
     }
-  });
-}
+
+    location.href = 'index.html';
+  } catch (error) {
+    notice(error.message || 'Incorrect username or password.');
+  }
+});
 
 
 let siteSettings = {};
