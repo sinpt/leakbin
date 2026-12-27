@@ -5,10 +5,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Paste · Leakbin</title>
-    <link rel="stylesheet" href="assets/site.css?v=admin-studio-1">
+    <link rel="stylesheet" href="assets/site.css?v=video-avatar-1">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/supabase-config.js"></script>
-    <script defer src="assets/site.js?v=admin-studio-1"></script>
+    <script defer src="assets/site.js?v=video-avatar-1"></script>
+  <script defer src="assets/comments-preview.js"></script>
 </head>
 
 <body data-page="read">
@@ -37,6 +38,16 @@
         <button id="download">Download</button>
         <button id="delete" class="danger">Delete</button>
       </div>
+      <section class="post-comments" aria-labelledby="comments-title">
+        <h2 id="comments-title">Comments <span id="comment-count" class="countbadge">0</span></h2>
+        <form id="comment-form">
+          <label for="comment-text">Your comment</label>
+          <textarea id="comment-text" maxlength="2000" rows="4" placeholder="Write a comment…" required></textarea>
+          <button type="submit" class="primary">Post comment</button>
+        </form>
+        <p class="comment-preview-note">Local preview · visible only in this browser</p>
+        <div id="comment-list" aria-live="polite"></div>
+      </section>
       <a class="read-back" href="index.html">← Back to archive</a>
     </aside>
   </article>

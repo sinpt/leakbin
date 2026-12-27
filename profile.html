@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Profile · Leakbin</title>
-  <link rel="stylesheet" href="assets/site.css?v=admin-studio-1">
+  <link rel="stylesheet" href="assets/site.css?v=video-avatar-1">
+  <link rel="stylesheet" href="assets/profile-design.css?v=3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/supabase-config.js"></script>
-  <script defer src="assets/site.js?v=admin-studio-1"></script>
-  <script defer src="assets/profile.js?v=admin-studio-1"></script>
+  <script defer src="assets/site.js?v=video-avatar-1"></script>
+  <script defer src="assets/profile.js?v=profile-banner-1"></script>
 </head>
 <body data-page="profile">
   <nav><div class="nav">
@@ -18,56 +19,95 @@
     <a class="profile" id="profilelink" href="profile.html">Profile</a>
   </div></nav>
   <main class="profile-page">
-    <section class="profile-preview-area">
-      <div class="profile-card">
-        <p class="profile-eyebrow">LEAKBIN / PROFILE</p>
-        <div class="profile-identity">
-          <div class="profile-frame" id="previewframe">
-            <img id="previewavatar" alt="Profile picture" hidden>
-            <span id="avatarinitial">?</span>
-          </div>
-          <div><h1 id="previewname">Profile</h1><p class="muted" id="previewpoints"></p></div>
-        </div>
-        <p id="previewbio" class="profile-bio"></p>
-        <audio id="previewmusic" controls preload="none" hidden></audio>
+    <section class="profile-preview-area" aria-label="Profile preview">
+      <div class="profile-page-heading">
+        <p class="profile-eyebrow">LEAKBIN / MEMBERS</p>
+        <h1>Profile</h1>
+        <p class="muted">Your identity on Leakbin.</p>
       </div>
-      <p class="muted" id="previewlabel">Live preview</p>
-      <a href="users.html">← Back to users</a>
+      <div class="profile-card">
+        <div class="profile-cover" aria-hidden="true">
+          <span class="cover-mark" id="defaultcovermark">LEAKBIN</span>
+          <img class="cover-emblem" id="defaultcover" src="assets/emblem.png" alt="">
+          <img class="profile-cover-image" id="previewbanner" alt="" hidden>
+        </div>
+        <div class="profile-card-body">
+          <div class="profile-identity">
+            <div class="profile-frame" id="previewframe">
+              <img id="previewavatar" alt="Profile picture" hidden>
+              <video id="previewavatarvideo" autoplay muted loop playsinline hidden></video>
+              <span id="avatarinitial">?</span>
+            </div>
+            <div class="profile-name-block">
+              <p class="identity-label">MEMBER PROFILE</p>
+              <h1 id="previewname">Profile</h1>
+              <p class="profile-points" id="previewpoints"></p>
+            </div>
+          </div>
+          <div class="profile-about">
+            <h2>About</h2>
+            <p id="previewbio" class="profile-bio"></p>
+          </div>
+          <audio id="previewmusic" controls preload="none" hidden></audio>
+        </div>
+      </div>
+      <div class="profile-preview-footer">
+        <p class="muted" id="previewlabel">Live preview</p>
+        <a href="users.html">← Back to users</a>
+      </div>
     </section>
     <aside class="profile-settings" id="profilesettings" hidden>
-      <h2>Customize profile</h2>
-      <p class="muted">Make your profile your own.</p>
+      <header class="settings-heading">
+        <p class="profile-eyebrow">PROFILE SETTINGS</p>
+        <h2>Customize profile</h2>
+        <p class="muted">Make it your own.</p>
+      </header>
       <div class="points-summary">
+        <small>Available balance</small>
         <strong id="pointbalance">0 points</strong>
         <small class="muted" id="pointearnings">Views give 5 points · Likes give 10 points</small>
       </div>
       <form id="styleform">
-        <label for="stylebio">Bio</label>
-        <textarea id="stylebio" maxlength="300" rows="3" placeholder="Tell people about yourself"></textarea>
-        <label for="styleavatar">Profile picture</label>
-        <input id="styleavatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
-        <button id="removeavatar" type="button">Remove picture</button>
-        <label for="styleframe">Frame</label>
-        <select id="styleframe">
-          <option value="none">None</option><option value="cat">Cat ears</option>
-          <option value="rabbit">Rabbit ears</option>
-          <option value="fox">Fox ears</option><option value="demon">Demon horns</option>
-          <option value="angel">Angel halo</option><option value="bat">Bat wings</option>
-        </select>
-        <label id="colorlabel">Name color</label>
-        <div class="color-palette" id="colorpalette" role="group" aria-labelledby="colorlabel"></div>
-        <label class="glow-control" id="glowcontrol" hidden><input id="styleglow" type="checkbox"> Glowing name<span id="glowprice"></span></label>
-        <label for="styleparticles">Animated particles</label>
-        <select id="styleparticles">
-          <option value="none">None</option><option value="gold">Golden sparks</option>
-          <option value="red">Red embers</option><option value="purple">Purple stars</option>
-        </select>
-        <p class="muted">Only owned upgrades can be equipped. <a href="shop.html">Visit the Shop</a></p>
-        <label for="stylemusic">Background music (.mp3)</label>
-        <input id="stylemusic" type="file" accept=".mp3,audio/mpeg">
-        <small class="muted">Maximum 10 MB. Visitors can play the track.</small>
-        <p class="muted" id="musicname">No music selected</p>
-        <button id="removemusic" type="button">Remove music</button>
+        <section class="settings-group">
+          <h3>Identity</h3>
+          <label for="stylebio">Bio</label>
+          <textarea id="stylebio" maxlength="300" rows="3" placeholder="Tell people about yourself"></textarea>
+          <label for="styleavatar">Profile picture / MP4</label>
+          <input id="styleavatar" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,.mp4">
+          <small class="muted">Photo up to 512 KB or silent looping MP4 up to 5 MB.</small>
+          <button id="removeavatar" type="button">Remove picture</button>
+          <label for="stylebanner">Profile banner</label>
+          <input id="stylebanner" type="file" accept="image/png,image/jpeg,image/webp">
+          <small class="muted">Choose a wide PNG, JPEG or WebP up to 5 MB.</small>
+          <button id="removebanner" type="button">Remove banner</button>
+        </section>
+        <section class="settings-group">
+          <h3>Appearance</h3>
+          <label for="styleframe">Frame</label>
+          <select id="styleframe">
+            <option value="none">None</option><option value="cat">Cat ears</option>
+            <option value="rabbit">Rabbit ears</option><option value="fox">Fox ears</option>
+            <option value="demon">Demon horns</option><option value="angel">Angel halo</option>
+            <option value="bat">Bat wings</option>
+          </select>
+          <label id="colorlabel">Name color</label>
+          <div class="color-palette" id="colorpalette" role="group" aria-labelledby="colorlabel"></div>
+          <label class="glow-control" id="glowcontrol" hidden><input id="styleglow" type="checkbox"> Glowing name<span id="glowprice"></span></label>
+          <label for="styleparticles">Animated particles</label>
+          <select id="styleparticles">
+            <option value="none">None</option><option value="gold">Golden sparks</option>
+            <option value="red">Red embers</option><option value="purple">Purple stars</option>
+          </select>
+          <p class="muted">Only owned upgrades can be equipped. <a href="shop.html">Visit the Shop</a></p>
+        </section>
+        <section class="settings-group">
+          <h3>Music</h3>
+          <label for="stylemusic">Background music (.mp3)</label>
+          <input id="stylemusic" type="file" accept=".mp3,audio/mpeg">
+          <small class="muted">Maximum 10 MB. Visitors can play the track.</small>
+          <p class="muted" id="musicname">No music selected</p>
+          <button id="removemusic" type="button">Remove music</button>
+        </section>
         <button class="primary" id="savestyle" type="submit">Save profile</button>
       </form>
       <button id="profilesignout" type="button">Sign out</button>
