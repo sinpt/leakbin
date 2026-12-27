@@ -475,7 +475,11 @@ async function recordPostView(id, currentViews) {
     try {
       if (localStorage.getItem(key) === '1') return Number(currentViews) || 0;
     } catch { /* Browser storage may be unavailable. */ }
-    const { data, error } = await db.rpc('record_post_view', { p_post_id: String(id) });
+conconst { data, error } = await db.rpc('record_post_view', {
+  p_post_id: id
+});st { data, error } = await db.rpc('record_post_view', {
+  p_post_id: id
+});
     if (error || data == null || !Number.isFinite(Number(data))) {
       throw new Error('View could not be recorded. The post is still available to read.');
     }
