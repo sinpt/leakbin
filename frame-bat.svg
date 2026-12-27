@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150">
+ <defs><linearGradient id="rim" x2=".8" y2="1"><stop stop-color="#d1b3ff" /><stop offset=".5" stop-color="#7549a3" /><stop offset="1" stop-color="#34204f" /></linearGradient><mask id="crown-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="150"><rect width="120" height="150" fill="white" /><circle cx="60" cy="90" r="46.5" fill="black" /></mask></defs>
+ 
+<g class="frame-crown" mask="url(#crown-cutout)"><path d="M25 67 Q12 59 3 35 L5 75 Q12 70 15 88 Q21 80 27 96Z M95 67 Q108 59 117 35 L115 75 Q108 70 105 88 Q99 80 93 96Z" fill="url(#rim)" stroke="#b48bea" stroke-width="2" stroke-linejoin="round" />
+<path d="M5 42 15 83 21 70 M115 42 105 83 99 70" stroke="#d2a9ff" stroke-width="1.3" fill="none" />
+<path d="m51 44 9-9 9 9-9 5Z" fill="#d2a9ff" />
+
+ </g><circle cx="60" cy="90" r="48" fill="none" stroke="#34204f" stroke-width="6" />
+ <circle cx="60" cy="90" r="48" fill="none" stroke="url(#rim)" stroke-width="3.5" />
+ <path d="M20 65 A48 48 0 0 1 43 45 M78 135 A48 48 0 0 0 99 118" fill="none" stroke="#d1b3ff" stroke-width="2" stroke-linecap="round" />
+ 
+ 
+ <defs>
+   <linearGradient id="gem" x2=".8" y2="1"><stop stop-color="#e2c6ff" /><stop offset=".48" stop-color="#a877ff" /><stop offset="1" stop-color="#ce9fff" /></linearGradient>
+ </defs>
+ <style>
+  .shine{stroke-dasharray:19 283;animation:shimmer 4s linear infinite}
+  .twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 2.4s ease-in-out infinite}
+  .t2{animation-delay:-.8s} .t3{animation-delay:-1.6s}
+  @keyframes shimmer{to{stroke-dashoffset:-302}}
+  @keyframes twinkle{0%,100%{opacity:.45;transform:scale(.75)}50%{opacity:1;transform:scale(1.18)}}
+  @media(prefers-reduced-motion:reduce){.shine,.twinkle{animation:none}}
+ </style>
+ <circle cx="60" cy="90" r="44" fill="none" stroke="#e2c6ff" stroke-opacity=".48" stroke-width=".8" />
+ <path d="M105.00 90.00 L106.70 90.00 M103.47 101.65 L105.11 102.09 M98.97 112.50 L100.44 113.35 M91.82 121.82 L93.02 123.02 M82.50 128.97 L83.35 130.44 M71.65 133.47 L72.09 135.11 M60.00 135.00 L60.00 136.70 M48.35 133.47 L47.91 135.11 M37.50 128.97 L36.65 130.44 M28.18 121.82 L26.98 123.02 M21.03 112.50 L19.56 113.35 M16.53 101.65 L14.89 102.09 M15.00 90.00 L13.30 90.00 M16.53 78.35 L14.89 77.91 M21.03 67.50 L19.56 66.65 M28.18 58.18 L26.98 56.98 M37.50 51.03 L36.65 49.56 M48.35 46.53 L47.91 44.89 M60.00 45.00 L60.00 43.30 M71.65 46.53 L72.09 44.89 M82.50 51.03 L83.35 49.56 M91.82 58.18 L93.02 56.98 M98.97 67.50 L100.44 66.65 M103.47 78.35 L105.11 77.91" fill="none" stroke="#e2c6ff" stroke-opacity=".8" stroke-width=".85" />
+ <circle class="shine" cx="60" cy="90" r="48" fill="none" stroke="#e2c6ff" stroke-width="2.7" stroke-linecap="round" />
+ <path d="M60 131 66 138 60 146 54 138Z" fill="#a877ff" stroke="#e2c6ff" stroke-width="1" />
+ <path d="M60 133 63 138 60 142 57 138Z" fill="url(#gem)" />
+ <g fill="#e2c6ff">
+  <path class="twinkle" d="M12 86 13.5 90 18 91.5 13.5 93 12 97 10.5 93 6 91.5 10.5 90Z" />
+  <path class="twinkle t2" d="M108 76 109.2 80 113 81.2 109.2 82.4 108 86 106.8 82.4 103 81.2 106.8 80Z" />
+  <path class="twinkle t3" d="M36 130 37 133 40 134 37 135 36 138 35 135 32 134 35 133Z" />
+ </g>
+ <style>
+ .frame-crown{transform-box:view-box;transform-origin:60px 48px;animation:crown-breathe 3.2s ease-in-out infinite}
+ .extra-shine{stroke-dasharray:5 297;animation:reverse-shine 2.8s linear infinite}
+ .floating-glint{transform-box:fill-box;transform-origin:center;animation:float-glint 2.2s ease-in-out infinite}
+ .late-glint{animation-delay:-1.1s}
+ @keyframes crown-breathe{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-1.5px) rotate(1deg)}}
+ @keyframes reverse-shine{to{stroke-dashoffset:302}}
+ @keyframes float-glint{0%,100%{opacity:.35;transform:translateY(1px) scale(.8)}50%{opacity:1;transform:translateY(-2px) scale(1.2)}}
+ @media(prefers-reduced-motion:reduce){.frame-crown,.extra-shine,.floating-glint{animation:none}}
+ </style><g fill="#fff4dd"><circle class="extra-shine" cx="60" cy="90" r="46" fill="none" stroke="#fff4dd" stroke-width="1.4" stroke-linecap="round" /><path class="floating-glint" d="M10 52 11 56 15 57 11 58 10 62 9 58 5 57 9 56Z" /><path class="floating-glint late-glint" d="M110 42 111 45 114 46 111 47 110 50 109 47 106 46 109 45Z" /></g></svg>
