@@ -43,12 +43,166 @@ if ($('yes')) $('yes').onclick = async () => {
   if (confirmAction) await confirmAction();
 };
 
-async function loadProfiles() {
-  const { data, error } = await db
-    .from('profiles')
-    .select('id, username, role')
-    .order('username');
+const MEDIA_PREFIX = 'LEAKBIN_MEDIA_V1\n';
+function unpackContent(content) {
+  if (typeof content !== 'string') return { body: '', media: [] };
+  if (!content.startsWith(MEDIA_PREFIX)) return { body: content, media: [] };
+  try {
+    const data = JSON.parse(content.slice(MEDIA_PREFIX.length));
+    if (typeof data.body !== 'string' || !Array.isArray(data.media)) throw new Error();
+    return { body: data.body, media: data.media.filter(m =>
+      m && typeof m.name === 'string' && typeof m.data === 'string' &&
+      /^data:(image\/(png|jpeg|gif|webp)|audio\/(mpeg|ogg|wav|mp4|webm|x-wav)|video\/(mp4|webm|ogg));base64,/i.test(m.data)) };
+  } catch { return { body: content, media: [] }; }
+}
+function packContent(item) {
+  return item.media?.length
+    ? MEDIA_PREFIX + JSON.stringify({ body: item.body, media: item.media })
+    : item.body;
+}
+function readMediaFile(file, limit) {
+  return new Promise((resolve, reject) => {
+    if (file.size > limit) { reject(new Error('File is too large.')); return; }
+    const reader = new FileReader();
+    reader.onload = () => resolve({ name: file.name, type: file.type, data: reader.result });
+    reader.onerror = () => reject(new Error('Could not read the file.'));
+    reader.readAsDataURL(file);
+  });
+}
+function displayNameFor(id) {
+  return users.find(u => u.id === id)?.username || 'Local';
+}
+const orbitObservers = new WeakMap();
+function setNameParticles(element, effect) {
+  orbitObservers.get(element)?.disconnect();
+  orbitObservers.delete(element);
+  element.querySelector(':scope > .particle-orbit')?.remove();
+  element.classList.remove('particle-name');
+  delete element.dataset.particles;
+  if (!['gold', 'red', 'purple'].includes(effect)) return;
 
+  element.classList.add('particle-name');
+  element.dataset.particles = effect;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.classList.add('particle-orbit');
+  svg.setAttribute('aria-hidden', 'true');
+  const motions = [];
+  for (let i = 0; i < 12; i++) {
+    const spark = document.createElementNS(ns, 'g');
+    const duration = 2.2 + (i % 4) * .25;
+    const begin = -((i * .23) % duration) + 's';
+    const motion = document.createElementNS(ns, 'animateMotion');
+    motion.setAttribute('dur', duration + 's');
+    motion.setAttribute('begin', begin);
+    motion.setAttribute('repeatCount', 'indefinite');
+    const shape = document.createElementNS(ns, 'path');
+    const size = 1.5 + (i % 3) * .7;
+    shape.setAttribute('d', 'M 0 ' + (-size * 1.8) + ' L ' + size +
+      ' 0 L 0 ' + (size * 1.8) + ' L ' + (-size) + ' 0 Z');
+    const fade = document.createElementNS(ns, 'animate');
+    fade.setAttribute('attributeName', 'opacity');
+    fade.setAttribute('values', '0;1;.8;0');
+    fade.setAttribute('keyTimes', '0;.16;.55;1');
+    fade.setAttribute('dur', duration + 's');
+    fade.setAttribute('begin', begin);
+    fade.setAttribute('repeatCount', 'indefinite');
+    const shrink = document.createElementNS(ns, 'animateTransform');
+    shrink.setAttribute('attributeName', 'transform');
+    shrink.setAttribute('type', 'scale');
+    shrink.setAttribute('values', '1;1;.15');
+    shrink.setAttribute('dur', duration + 's');
+    shrink.setAttribute('begin', begin);
+    shrink.setAttribute('repeatCount', 'indefinite');
+    shape.append(shrink);
+    spark.append(motion, fade, shape);
+    svg.append(spark);
+    motions.push(motion);
+  }
+  element.append(svg);
+  function updatePath() {
+    const w = element.offsetWidth, h = element.offsetHeight;
+    if (!w || !h) return;
+    motions.forEach((motion, i) => {
+      const x = w * ((i * 5 % 12) / 11);
+      const y = h * (.35 + (i % 3) * .2);
+      const sway = (i % 2 ? 1 : -1) * (9 + i % 4 * 3);
+      const rise = 24 + i % 5 * 6;
+      motion.setAttribute('path', 'M ' + x + ' ' + y + ' C ' +
+        (x + sway) + ' ' + (y - rise * .3) + ' ' +
+        (x - sway * .5) + ' ' + (y - rise * .7) + ' ' +
+        (x + sway * .6) + ' ' + (y - rise));
+    });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) svg.pauseAnimations?.();
+  }
+  const observer = new ResizeObserver(updatePath);
+  observer.observe(element);
+  orbitObservers.set(element, observer);
+  requestAnimationFrame(updatePath);
+}
+
+const rainbowProfileId = '56e2730c-0d6d-4147-8ace-921349294e94';
+function applyProfileName(element, style, userId) {
+  const rainbow = String(userId || '').toLowerCase() === rainbowProfileId;
+  element.classList.toggle('rainbow-username', rainbow);
+  const color = /^#[0-9a-f]{6}$/i.test(style?.color || '') ? style.color : '#eeeeee';
+  if (rainbow) {
+    element.style.removeProperty('color');
+    element.style.removeProperty('text-shadow');
+  } else {
+    element.style.color = color;
+    element.style.textShadow = style?.glow === true ? '0 0 10px ' + color : 'none';
+  }
+  setNameParticles(element, style?.particles);
+}
+
+function profileAuthorLink(id) {
+  const u = users.find(user => user.id === id);
+  const link = document.createElement('a');
+  link.href = 'profile.html?id=' + encodeURIComponent(id);
+  link.textContent = u?.username || 'Unknown';
+  applyProfileName(link, u?.profile_style, id);
+  return link;
+}
+const cosmeticPrices = {
+  'frame:silver': 100, 'frame:gold': 150, 'frame:neon': 200, 'frame:double': 250, 'frame:cat': 100, 'frame:rabbit': 100, 'frame:fox': 100, 'frame:demon': 100, 'frame:angel': 100, 'frame:bat': 100,
+  'color:#ff4545': 15, 'color:#ff963b': 15, 'color:#ffd34d': 15,
+  'color:#54e68a': 15, 'color:#4de4ef': 15, 'color:#598bff': 15,
+  'color:#b77aff': 15, 'color:#ff70bc': 15, glow: 150,
+  'particles:gold': 60, 'particles:red': 60, 'particles:purple': 60
+};
+function earnedPointsFor(id) {
+  const bonus = Number(users.find(u => u.id === id)?.profile_bonus) || 0;
+  return items.filter(p => p.author === id).reduce((n, p) =>
+    n + (p.views || 0) * 5 + (p.likes || []).length * 10, bonus);
+}
+function pointsFor(id) {
+  const owned = users.find(u => u.id === id)?.profile_cosmetics || [];
+  return earnedPointsFor(id) - owned.reduce((sum, key) => sum + (cosmeticPrices[key] || 0), 0);
+}
+let profileFieldsAvailable = true;
+let profileStyleAvailable = true;
+let cosmeticsAvailable = true;
+async function loadProfiles() {
+  let { data, error } = await db.from('profiles')
+    .select('id, username, role, profile_bio, profile_avatar, profile_style, profile_cosmetics, profile_bonus')
+    .order('username');
+  cosmeticsAvailable = !error;
+  profileStyleAvailable = true;
+  profileFieldsAvailable = true;
+  if (error && ['42703', 'PGRST204'].includes(error.code)) {
+    ({ data, error } = await db.from('profiles')
+      .select('id, username, role, profile_bio, profile_avatar, profile_style').order('username'));
+    profileStyleAvailable = !error;
+    if (error && ['42703', 'PGRST204'].includes(error.code)) {
+      ({ data, error } = await db.from('profiles')
+        .select('id, username, role, profile_bio, profile_avatar').order('username'));
+      profileFieldsAvailable = !error;
+      if (error && ['42703', 'PGRST204'].includes(error.code)) {
+        ({ data, error } = await db.from('profiles').select('id, username, role').order('username'));
+      }
+    }
+  }
   if (error) throw error;
   users = data || [];
 }
@@ -64,7 +218,7 @@ async function loadPosts() {
   items = (data || []).map(p => ({
     id: p.id,
     title: p.title,
-    body: p.content,
+    ...unpackContent(p.content),
     author: p.user_id,
     pinned: p.pinned,
     time: new Date(p.created_at).getTime(),
@@ -76,7 +230,7 @@ async function loadPosts() {
 async function savePost(item) {
   const record = {
     title: item.title,
-    content: item.body
+    content: packContent(item)
   };
 
   if (item.id) {
@@ -127,19 +281,18 @@ async function logout() {
     notice(error.message);
     return;
   }
-  location.href = 'login.html';
+  location.href = 'welcome.html';
 }
 
 function setupProfileLink() {
   const link = $('profilelink');
   if (!link) return;
 
-  link.textContent = 'Profile: ' + (profile?.username || 'User') + ' · Sign out';
-  link.href = '#';
-  link.onclick = e => {
-    e.preventDefault();
-    ask('Sign out of Leakbin?', logout);
-  };
+  const name = document.createElement('span');
+  name.textContent = profile?.username || 'User';
+  name.classList.toggle('rainbow-username', profile?.id === rainbowProfileId);
+  link.replaceChildren('Profile: ', name);
+  link.href = 'profile.html';
 }
 
 function download(name, text, type) {
@@ -161,16 +314,11 @@ function makeRow(x) {
   title.append(a);
   tr.append(title);
 
-  [
-    x.likes.length,
-    x.views,
-    userName(x.author),
-    new Date(x.time).toLocaleDateString()
-  ].forEach(value => {
-    const td = document.createElement('td');
-    td.textContent = value;
-    tr.append(td);
-  });
+  const likes = document.createElement('td'); likes.textContent = x.likes.length; tr.append(likes);
+  const views = document.createElement('td'); views.textContent = x.views; tr.append(views);
+  const author = document.createElement('td');
+  author.append(profileAuthorLink(x.author)); tr.append(author);
+  const date = document.createElement('td'); date.textContent = new Date(x.time).toLocaleDateString(); tr.append(date);
 
   return tr;
 }
@@ -249,19 +397,52 @@ function initWriter() {
       text.length + ' characters · ' + lines + (lines === 1 ? ' line' : ' lines');
   };
 
+  let media = [...(old?.media || [])];
+  let loading = false;
+  const list = $('medialist');
+  function renderMedia() {
+    list.replaceChildren();
+    media.forEach((m, i) => {
+      const row = document.createElement('div');
+      row.className = 'media-item';
+      const label = document.createElement('span');
+      label.textContent = m.name;
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.textContent = 'Remove';
+      remove.onclick = () => { media.splice(i, 1); renderMedia(); };
+      row.append(label, remove); list.append(row);
+    });
+  }
+  $('mediafiles').onchange = async () => {
+    const files = [...$('mediafiles').files]; $('mediafiles').value = '';
+    if (media.length + files.length > 3) { notice('Attach up to 3 files.'); return; }
+    loading = true;
+    try {
+      const added = [];
+      for (const file of files) {
+        if (!/^(image\/(png|jpeg|gif|webp)|audio\/(mpeg|ogg|wav|mp4|webm|x-wav)|video\/(mp4|webm|ogg))$/i.test(file.type))
+          throw new Error('Unsupported media format.');
+        added.push(await readMediaFile(file, 2 * 1024 * 1024));
+      }
+      media.push(...added); renderMedia();
+    } catch (error) { notice(error.message); }
+    finally { loading = false; }
+  };
+  renderMedia();
   $('content').addEventListener('input', updateCount);
   updateCount();
 
   $('writeform').onsubmit = async e => {
     e.preventDefault();
 
+    if (loading) { notice('Please wait for the media files to finish loading.'); return; }
     const title = $('title').value.trim();
     const body = $('content').value;
 
     if (!title || !body.trim()) return;
 
     try {
-      const postId = await savePost({ ...old, id, title, body });
+      const postId = await savePost({ ...old, id, title, body, media });
       finished = true;
       location.href = 'read.html?id=' + encodeURIComponent(postId);
     } catch (error) {
@@ -288,6 +469,25 @@ function initWriter() {
   $('title').focus();
 }
 
+async function recordPostView(id, currentViews) {
+  const key = 'leakbin-view:' + String(active.id) + ':' + String(id);
+  const record = async () => {
+    try {
+      if (localStorage.getItem(key) === '1') return Number(currentViews) || 0;
+    } catch { /* Browser storage may be unavailable. */ }
+    const { data, error } = await db.rpc('record_post_view', { p_post_id: String(id) });
+    if (error || data == null || !Number.isFinite(Number(data))) {
+      throw new Error('View could not be recorded. The post is still available to read.');
+    }
+    try { localStorage.setItem(key, '1'); } catch { /* Count was recorded. */ }
+    return Number(data);
+  };
+  if (navigator.locks?.request) {
+    return navigator.locks.request(key, record);
+  }
+  return record();
+}
+
 function initRead() {
   const id = new URLSearchParams(location.search).get('id');
   const x = items.find(v => v.id === id);
@@ -299,9 +499,25 @@ function initRead() {
 
   $('readtitle').textContent = x.title;
   $('readbody').textContent = x.body;
-  $('meta').textContent =
-    userName(x.author) + ' · ' + new Date(x.time).toLocaleDateString() +
-    ' · ' + x.views + ' views';
+  const gallery = $('postmedia');
+  (x.media || []).forEach(m => {
+    const type = m.data.split(';')[0];
+    const el = document.createElement(type.startsWith('data:image/') ? 'img' : type.startsWith('data:audio/') ? 'audio' : 'video');
+    el.src = m.data;
+    if (el.tagName === 'IMG') el.alt = m.name;
+    else el.controls = true;
+    gallery.append(el);
+  });
+  const showMeta = () => {
+    $('meta').replaceChildren(profileAuthorLink(x.author),
+      ' · ' + pointsFor(x.author) + ' points · ' + new Date(x.time).toLocaleDateString() +
+      ' · ' + x.views + ' views');
+  };
+  showMeta();
+  recordPostView(id, x.views).then(count => {
+    x.views = count;
+    showMeta();
+  }).catch(error => notice(error.message));
 
   $('edit').href = 'add-paste.html?id=' + encodeURIComponent(id);
 
@@ -405,12 +621,21 @@ function initUsers() {
     const row = document.createElement('div');
     row.className = 'user-row';
 
-    const label = document.createElement('span');
-    label.textContent = u.username +
+    const label = document.createElement('a');
+    label.href = 'profile.html?id=' + encodeURIComponent(u.id);
+    label.textContent = u.username;
+    applyProfileName(label, u.profile_style, u.id);
+    const details = document.createElement('span');
+    details.textContent = ' · ' + pointsFor(u.id) + ' points' +
       (u.role === 'admin' ? ' · Administrator' : ' · User') +
       (u.id === active.id ? ' · Current account' : '');
 
-    row.append(label);
+    if (u.profile_avatar && /^data:image\/(png|jpeg|webp|gif);base64,/i.test(u.profile_avatar)) {
+      const img = document.createElement('img'); img.className = 'profile-avatar'; img.alt = ''; img.src = u.profile_avatar; row.append(img);
+    }
+    const info = document.createElement('div'); info.append(label, details);
+    if (u.profile_bio) { const bio = document.createElement('p'); bio.className = 'muted'; bio.textContent = u.profile_bio; info.append(bio); }
+    row.append(info);
 
     if (isAdmin() && u.id !== active.id && u.role !== 'admin') {
       const edit = document.createElement('button');
@@ -452,145 +677,262 @@ function initUsers() {
   });
 }
 
-function initSignup() {
-  $('signupform').onsubmit = async e => {
-    e.preventDefault();
+async function initWelcome() {
+  const signupForm = $('signupform');
+  const loginForm = $('loginform');
+
+  async function usernameAuth(action, username, password) {
+    const { data, error } = await db.functions.invoke('username-auth', {
+      body: { action, username, password }
+    });
+
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+
+    return data;
+  }
+
+  signupForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
 
     const username = $('signupusername').value.trim();
     const password = $('signuppassword').value;
 
-    if (!/^[a-zA-Z0-9_-]{3,24}$/.test(username) ||
-        username.toLowerCase() === 'sin') {
-      notice('Username must be 3–24 characters and cannot be sin.');
-      return;
+    if (!username || !password) {
+      return notice('Enter a username and password.');
     }
-
-    if (password.length < 8) {
-      notice('Password must contain at least 8 characters.');
-      return;
-    }
-
-    const button = $('signupform').querySelector('button[type="submit"]');
-    button.disabled = true;
 
     try {
-      const { data, error } = await db.functions.invoke('username-auth', {
-        body: { action: 'signup', username, password }
-      });
-
-      if (error) throw error;
-      if (!data?.success) {
-        throw new Error(data?.error || 'Could not create the account.');
-      }
-
-      location.href = 'login.html?created=1';
+      const result = await usernameAuth('signup', username, password);
+      notice(result?.message || 'Account created. You can now sign in.');
+      signupForm.reset();
     } catch (error) {
-      notice(error.message || 'Could not create the account.');
-      button.disabled = false;
+      notice(error.message || 'Could not create account.');
     }
-  };
-}
+  });
 
-function initLogin() {
-  if (new URLSearchParams(location.search).get('created') === '1') {
-    notice('Account created. You can now sign in.');
-  }
-
-  $('loginform').onsubmit = async e => {
-    e.preventDefault();
+  loginForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
 
     const username = $('loginusername').value.trim();
     const password = $('loginpassword').value;
 
     if (!username || !password) {
-      notice('Enter your username and password.');
-      return;
+      return notice('Enter a username and password.');
     }
 
-    const button = $('loginform').querySelector('button[type="submit"]');
-    button.disabled = true;
-
     try {
-      const { data, error } = await db.functions.invoke('username-auth', {
-        body: { action: 'login', username, password }
-      });
+      await usernameAuth('login', username, password);
 
+      const { data, error } = await db.auth.getSession();
       if (error) throw error;
-      if (!data?.success || !data?.session?.access_token ||
-          !data?.session?.refresh_token) {
-        throw new Error(data?.error || 'Username or password is incorrect.');
-      }
 
-      const { error: sessionError } = await db.auth.setSession(data.session);
-      if (sessionError) throw sessionError;
+      if (!data.session) {
+        throw new Error('Login completed but no session was created.');
+      }
 
       location.href = 'index.html';
     } catch (error) {
-      notice(error.message || 'Username or password is incorrect.');
-      button.disabled = false;
+      notice(error.message || 'Incorrect username or password.');
     }
-  };
+  });
 }
 
-function discordUrl() {
-  try {
-    return localStorage.getItem('leakbin-discord-link') || '';
-  } catch {
-    return '';
+
+let siteSettings = {};
+let settingsOwner = null;
+let settingsAvailable = false;
+
+async function loadSiteSettings() {
+  const { data, error } = await db.from('profiles').select('id, site_settings')
+    .eq('role', 'admin').order('username').limit(1).maybeSingle();
+  settingsAvailable = !error && !!data;
+  if (settingsAvailable) {
+    settingsOwner = data.id;
+    siteSettings = data.site_settings || {};
   }
 }
-
+function discordUrl() {
+  return typeof siteSettings.discord === 'string' ? siteSettings.discord : '';
+}
 function validDiscordLink(value) {
   try {
     const u = new URL(value);
     return u.protocol === 'https:' &&
       ((u.hostname.toLowerCase() === 'discord.gg' && u.pathname.length > 1) ||
         (u.hostname.toLowerCase() === 'discord.com' && /^\/invite\/[^/]+/.test(u.pathname)));
-  } catch {
-    return false;
-  }
+  } catch { return false; }
 }
-
 function setupDiscordLinks() {
   const url = discordUrl();
   if (!validDiscordLink(url)) return;
-
   document.querySelectorAll('.discord-link').forEach(a => {
-    a.href = url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.title = 'Open Discord';
+    a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Open Discord';
   });
 }
-
+function applySiteSettings() {
+  const announcement = $('homeannouncement');
+  if (announcement && siteSettings.announcement) {
+    announcement.textContent = siteSettings.announcement;
+    announcement.hidden = false;
+  }
+  const shopMessage = $('shopmessage');
+  if (shopMessage && siteSettings.shopMessage) {
+    shopMessage.textContent = siteSettings.shopMessage;
+    shopMessage.hidden = false;
+  }
+  if (isAdmin() && !$('adminnav')) {
+    const profileLink = $('profilelink');
+    if (profileLink) {
+      const link = document.createElement('a');
+      link.id = 'adminnav'; link.href = 'admin.html'; link.textContent = 'Admin';
+      if (page === 'admin') link.classList.add('active');
+      profileLink.before(link);
+    }
+  }
+}
 function initDiscord() {
   const url = discordUrl();
-  $('discordurl').value = url;
-
-  function refresh() {
-    const current = discordUrl();
-    $('discordcurrent').textContent =
-      current ? 'Community link configured.' : 'No community link configured yet.';
-    $('opendiscord').hidden = !validDiscordLink(current);
-    if (validDiscordLink(current)) $('opendiscord').href = current;
+  $('discordcurrent').textContent = validDiscordLink(url)
+    ? 'Community link configured.' : 'No community link configured yet.';
+  if (validDiscordLink(url)) {
+    $('opendiscord').hidden = false;
+    $('opendiscord').href = url;
   }
-
-  $('discordform').onsubmit = e => {
-    e.preventDefault();
-    const value = $('discordurl').value.trim();
-
-    if (!validDiscordLink(value)) {
-      notice('Enter a valid Discord invite link.');
-      return;
+  if (isAdmin()) $('discordadmin').hidden = false;
+}
+function initPointGrants() {
+  const form = $('pointsform');
+  const select = $('pointuser');
+  const status = $('pointstatus');
+  const search = $('pointsearch');
+  function showBalance() {
+    const target = users.find(u => u.id === select.value);
+    $('pointbalance').textContent = target ? pointsFor(target.id) + ' pts' : '—';
+    $('grantpoints').disabled = $('removepoints').disabled = !target;
+  }
+  function filterUsers() {
+    const previous = select.value;
+    const query = search.value.trim().toLowerCase();
+    const matches = users.filter(u => u.username.toLowerCase().includes(query));
+    select.replaceChildren(...matches.map(user => {
+      const option = document.createElement('option');
+      option.value = user.id;
+      option.textContent = user.username + ' · ' + pointsFor(user.id) + ' pts';
+      return option;
+    }));
+    if (matches.some(u => u.id === previous)) select.value = previous;
+    showBalance();
+  }
+  search.oninput = filterUsers;
+  select.onchange = showBalance;
+  form.querySelectorAll('[data-amount]').forEach(button => {
+    button.onclick = () => { $('pointamount').value = button.dataset.amount; };
+  });
+  async function adjust(direction) {
+    const target = users.find(u => u.id === select.value);
+    const amount = Number($('pointamount').value);
+    if (!target || !Number.isSafeInteger(amount) || amount < 1 || amount > 1000000) {
+      status.textContent = 'Choose a user and enter 1–1,000,000 points.'; return;
     }
-
-    localStorage.setItem('leakbin-discord-link', value);
-    refresh();
-    setupDiscordLinks();
-    notice('Discord link saved.');
+    if (direction < 0 && amount > pointsFor(target.id)) {
+      status.textContent = 'Cannot remove more than the available balance.'; return;
+    }
+    const previous = Number(target.profile_bonus) || 0;
+    $('grantpoints').disabled = $('removepoints').disabled = true;
+    try {
+      const { data, error } = await db.from('profiles')
+        .update({ profile_bonus: previous + direction * amount }).eq('id', target.id)
+        .eq('profile_bonus', previous).select('profile_bonus').maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Balance changed or update was unavailable. Refresh and try again.');
+      target.profile_bonus = Number(data.profile_bonus);
+      const message = (direction > 0 ? 'Added ' : 'Removed ') + amount + ' points · ' + target.username;
+      status.textContent = message;
+      const activity = $('pointactivity');
+      if (!activity.dataset.started) { activity.replaceChildren(); activity.dataset.started = 'true'; }
+      const entry = document.createElement('p');
+      entry.textContent = new Date().toLocaleTimeString() + ' · ' + message;
+      activity.prepend(entry);
+      $('pointamount').value = '';
+      filterUsers();
+    } catch (error) { status.textContent = 'Could not adjust points: ' + error.message; }
+    finally { showBalance(); }
+  }
+  form.onsubmit = e => { e.preventDefault(); adjust(1); };
+  $('removepoints').onclick = () => {
+    const target = users.find(u => u.id === select.value);
+    const amount = Number($('pointamount').value);
+    if (!target || !Number.isSafeInteger(amount) || amount < 1 || amount > 1000000) {
+      status.textContent = 'Enter a valid amount first.'; return;
+    }
+    ask('Remove ' + amount + ' points from ' + target.username + '?', () => adjust(-1));
   };
+  filterUsers();
+}
+function initAdminOverview() {
+  $('statusers').textContent = users.length.toLocaleString();
+  $('statposts').textContent = items.length.toLocaleString();
+  $('statviews').textContent = items.reduce((n, p) => n + p.views, 0).toLocaleString();
+  $('statlikes').textContent = items.reduce((n, p) => n + p.likes.length, 0).toLocaleString();
+  const list = $('adminposts');
+  function renderPosts() {
+    list.replaceChildren();
+    if (!items.length) { list.textContent = 'No posts yet.'; return; }
+    for (const post of items.slice(0, 8)) {
+      const row = document.createElement('div'); row.className = 'admin-post-row';
+      const link = document.createElement('a'); link.href = 'read.html?id=' + encodeURIComponent(post.id);
+      link.textContent = post.title;
+      const meta = document.createElement('small'); meta.className = 'muted';
+      meta.textContent = userName(post.author) + ' · ' + post.views + ' views · ' + post.likes.length + ' likes';
+      const info = document.createElement('div'); info.append(link, meta);
+      const pin = document.createElement('button'); pin.type = 'button';
+      pin.textContent = post.pinned ? 'Unpin' : 'Pin';
+      pin.onclick = async () => {
+        pin.disabled = true;
+        try {
+          const { error } = await db.from('posts').update({ pinned: !post.pinned }).eq('id', post.id);
+          if (error) throw error;
+          post.pinned = !post.pinned; renderPosts(); notice('Post updated.');
+        } catch (error) { notice(error.message); pin.disabled = false; }
+      };
+      row.append(info, pin); list.append(row);
+    }
+  }
+  renderPosts();
+}
 
-  refresh();
+function initAdmin() {
+  if (!isAdmin()) { $('adminstatus').textContent = 'Admin panel unavailable for this profile.'; return; }
+  $('adminworkspace').hidden = false;
+  initPointGrants();
+  initAdminOverview();
+  const legacy = (() => { try { return localStorage.getItem('leakbin-discord-link') || ''; } catch { return ''; } })();
+  $('admindiscord').value = siteSettings.discord || legacy;
+  $('adminannouncement').value = siteSettings.announcement || '';
+  $('adminshopmessage').value = siteSettings.shopMessage || '';
+  if (!settingsAvailable) $('adminstatus').textContent = 'Apply site-admin-migration.sql to enable shared settings.';
+  if (settingsAvailable && settingsOwner !== active.id) {
+    $('adminstatus').textContent = 'Shared settings belong to the primary admin profile.';
+    $('adminsave').disabled = true;
+  }
+  $('adminform').onsubmit = async e => {
+    e.preventDefault();
+    const discord = $('admindiscord').value.trim();
+    if (discord && !validDiscordLink(discord)) { notice('Enter a valid Discord invite link.'); return; }
+    if (!settingsAvailable || settingsOwner !== active.id) return;
+    const updated = { discord, announcement: $('adminannouncement').value.trim(),
+      shopMessage: $('adminshopmessage').value.trim() };
+    $('adminsave').disabled = true;
+    try {
+      const { error } = await db.from('profiles').update({ site_settings: updated }).eq('id', active.id);
+      if (error) throw error;
+      siteSettings = updated;
+      $('adminstatus').textContent = 'Settings saved for the site.';
+      notice('Site settings saved.');
+    } catch (error) { notice('Could not save settings: ' + error.message); }
+    finally { $('adminsave').disabled = false; }
+  };
 }
 
 function initBackups() {
@@ -600,10 +942,11 @@ function initBackups() {
     download(
       'leakbin-backup.json',
       JSON.stringify({
-        version: 2,
+        version: 3,
         items: items.map(x => ({
           title: x.title,
           body: x.body,
+          media: x.media || [],
           pinned: isAdmin() && x.pinned
         }))
       }, null, 2),
@@ -621,7 +964,7 @@ function initBackups() {
     try {
       const data = JSON.parse(await file.text());
 
-      if (data.version !== 2 || !Array.isArray(data.items)) {
+      if (![2, 3].includes(data.version) || !Array.isArray(data.items)) {
         throw new Error('Invalid backup');
       }
 
@@ -633,7 +976,10 @@ function initBackups() {
 
             const { error } = await db.from('posts').insert({
               title: item.title,
-              content: item.body,
+              content: packContent({
+                body: item.body,
+                media: Array.isArray(item.media) ? unpackContent(packContent({ body: item.body, media: item.media })).media : []
+              }),
               user_id: active.id,
               pinned: false
             });
@@ -659,11 +1005,6 @@ async function start() {
   }
 
   if (page === 'welcome') {
-    location.replace('login.html');
-    return;
-  }
-
-  if (page === 'signup' || page === 'login') {
     const { data } = await db.auth.getSession();
 
     if (data.session) {
@@ -671,15 +1012,14 @@ async function start() {
       return;
     }
 
-    if (page === 'signup') initSignup();
-    if (page === 'login') initLogin();
+    initWelcome();
     return;
   }
 
   const { data, error } = await db.auth.getUser();
 
   if (error || !data.user) {
-    location.replace('login.html');
+    location.replace('welcome.html');
     return;
   }
 
@@ -707,14 +1047,19 @@ async function start() {
   }
 
   document.querySelector('[data-nav="' + page + '"]')?.classList.add('active');
+  await loadSiteSettings();
   setupProfileLink();
   setupDiscordLinks();
+  applySiteSettings();
 
   const pages = {
     home: initHome,
     add: initWriter,
     read: initRead,
     users: initUsers,
+    profile: () => initProfilePage(),
+    shop: () => initShop(),
+    admin: initAdmin,
     backups: initBackups,
     discord: initDiscord
   };
