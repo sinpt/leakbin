@@ -1,8 +1,8 @@
-```html
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Login · Leakbin</title>
   <link rel="stylesheet" href="assets/site.css">
@@ -19,8 +19,8 @@
 
       <form id="loginform">
         <label for="loginusername">Username</label>
-        <input id="loginusername" required
-          autocomplete="username">
+        <input id="loginusername" minlength="3"
+          maxlength="24" required autocomplete="username">
 
         <label for="loginpassword">Password</label>
         <input id="loginpassword" type="password"
@@ -47,4 +47,3 @@
   </dialog>
 </body>
 </html>
-```
