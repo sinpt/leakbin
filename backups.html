@@ -5,17 +5,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Backups · Leakbin</title>
-    <link rel="stylesheet" href="assets/site.css">
+    <link rel="stylesheet" href="assets/site.css?v=admin-studio-1">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/supabase-config.js"></script>
-    <script defer src="assets/site.js"></script>
+    <script defer src="assets/site.js?v=admin-studio-1"></script>
 </head>
 
 <body data-page="backups">
     <nav>
         <div class="nav"><a class="brand" href="index.html">Leakbin</a><a href="index.html" data-nav="home">Home</a><a
                 href="add-paste.html" data-nav="add">Add Paste</a><a href="users.html" data-nav="users">Users</a><a
-                href="backups.html" data-nav="backups">Backups</a><a class="profile" id="profilelink"
+                href="backups.html" data-nav="backups">Backups</a><a href="shop.html" data-nav="shop">Shop</a><a class="profile" id="profilelink"
                 href="welcome.html">Switch profile</a></div>
     </nav>
     <main class="content">
@@ -30,7 +30,7 @@
     <div id="notice" role="status" hidden></div>
     <dialog id="confirm">
         <p id="question"></p>
-        <p id="backupstats" class="muted"></p>
+        
         <div class="actions"><button id="no" type="button">Cancel</button><button id="yes" type="button"
                 class="primary">Confirm</button></div>
     </dialog>

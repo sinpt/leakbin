@@ -5,23 +5,24 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Home · Leakbin</title>
-    <link rel="stylesheet" href="assets/site.css">
+    <link rel="stylesheet" href="assets/site.css?v=admin-studio-1">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/supabase-config.js"></script>
-    <script defer src="assets/site.js"></script>
+    <script defer src="assets/site.js?v=admin-studio-1"></script>
 </head>
 
 <body data-page="home">
     <nav>
         <div class="nav"><a class="brand" href="index.html">Leakbin</a><a href="index.html" data-nav="home">Home</a><a
                 href="add-paste.html" data-nav="add">Add Paste</a><a href="users.html" data-nav="users">Users</a><a
-                href="backups.html" data-nav="backups">Backups</a><a class="profile" id="profilelink"
+                href="backups.html" data-nav="backups">Backups</a><a href="shop.html" data-nav="shop">Shop</a><a class="profile" id="profilelink"
                 href="welcome.html">Switch profile</a></div>
     </nav>
     <main class="content">
         <div class="hero"><img src="assets/emblem.png" alt="Leakbin emblem"></div>
         <div class="community-link"><a href="discord.html" id="communitylink" class="discord-link">Official Leakbin
                 Discord</a></div>
+        <p id="homeannouncement" class="site-announcement" hidden></p>
         <section class="search"><label for="query">Search for a paste</label>
             <div class="searchbar"><input id="query" type="search" placeholder="Search for…"><button
                     id="searchbutton">Search</button></div>

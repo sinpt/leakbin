@@ -5,17 +5,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Users · Leakbin</title>
-    <link rel="stylesheet" href="assets/site.css">
+    <link rel="stylesheet" href="assets/site.css?v=admin-studio-1">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/supabase-config.js"></script>
-    <script defer src="assets/site.js"></script>
+    <script defer src="assets/site.js?v=admin-studio-1"></script>
 </head>
 
 <body data-page="users">
     <nav>
         <div class="nav"><a class="brand" href="index.html">Leakbin</a><a href="index.html" data-nav="home">Home</a><a
                 href="add-paste.html" data-nav="add">Add Paste</a><a href="users.html" data-nav="users">Users</a><a
-                href="backups.html" data-nav="backups">Backups</a><a class="profile" id="profilelink"
+                href="backups.html" data-nav="backups">Backups</a><a href="shop.html" data-nav="shop">Shop</a><a class="profile" id="profilelink"
                 href="welcome.html">Switch profile</a></div>
     </nav>
     <main class="content">
@@ -24,8 +24,9 @@
             <p class="muted">Local author profiles for this browser.</p>
             <form id="userform" class="actions"><input id="username" maxlength="40" required placeholder="Username"
                     aria-label="Username"><button class="primary">Create user</button></form>
-            <p class="community-settings"><a href="discord.html">Discord community settings</a></p>
-            <h2 class="subheading">Profiles</h2>
+            <p class="community-settings"><a href="discord.html">Discord community</a></p>
+            <p><a class="button" href="profile.html">Customize my profile</a></p>
+            <h2 class="subheading">Profiles · Rewards</h2><p class="muted">Each received like earns the author one point.</p>
             <div id="userlist"></div>
         </div>
     </main>

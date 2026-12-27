@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop · Leakbin</title>
+  <link rel="stylesheet" href="assets/site.css?v=admin-studio-1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/supabase-config.js"></script>
+  <script defer src="assets/site.js?v=admin-studio-1"></script>
+  <script defer src="assets/shop.js?v=admin-studio-1"></script>
+</head>
+<body data-page="shop">
+  <nav><div class="nav">
+    <a class="brand" href="index.html">Leakbin</a><a href="index.html">Home</a>
+    <a href="add-paste.html">Add Paste</a><a href="users.html">Users</a>
+    <a href="backups.html">Backups</a><a href="shop.html" data-nav="shop">Shop</a>
+    <a class="profile" id="profilelink" href="profile.html">Profile</a>
+  </div></nav>
+  <main class="content shop-page">
+    <header class="shop-header">
+      <div><p class="profile-eyebrow">LEAKBIN / SHOP</p><h1>Profile Shop</h1>
+      <p class="muted">Spend your points on permanent profile upgrades.</p></div>
+      <div class="shop-balance"><strong id="shopbalance">0 points</strong><small>Available balance</small></div>
+    </header>
+    <p id="shopmessage" class="site-announcement" hidden></p>
+    <p class="muted" id="shopstatus">Views give 5 points · Likes give 10 points</p>
+    <div id="shopcatalog"></div>
+    <p><a class="button" href="profile.html">Go to my profile →</a></p>
+  </main>
+  <div id="notice" role="status" hidden></div>
+  <dialog id="confirm"><p id="question"></p><div class="actions">
+    <button id="no" type="button">Cancel</button><button id="yes" type="button" class="primary">Confirm</button>
+  </div></dialog>
+</body>
+</html>
